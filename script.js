@@ -4,28 +4,20 @@
   // The sealed file. Everything behind it waits until the guest opens it.
   var root = document.documentElement;
   var behind = document.querySelectorAll('.hero, main, .close');
-  var sound = $('#sound');
   var guest = (new URLSearchParams(location.search).get('to') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (guest) $('#guest').textContent = guest;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   behind.forEach(function (el) { el.inert = true; });
 
-  function music(on) {
-    var playing = on ? weddingMusic.play() : (weddingMusic.stop(), false);
-    sound.setAttribute('aria-pressed', String(playing));
-  }
-  function open(withMusic) {
+  function open() {
     if (!root.classList.contains('sealed')) return;
-    if (window.weddingMusic) { sound.hidden = false; music(withMusic); }
     window.scrollTo(0, 0);
     behind.forEach(function (el) { el.inert = false; });
     root.classList.add('opening');
     setTimeout(function () { root.classList.remove('sealed'); }, 700); // the hero starts as the file parts
     setTimeout(function () { root.classList.remove('opening'); }, 1800);
   }
-  $('#open').addEventListener('click', function () { open(true); });
-  $('#open-quiet').addEventListener('click', function () { open(false); });
-  sound.addEventListener('click', function () { music(sound.getAttribute('aria-pressed') !== 'true'); });
+  $('#open').addEventListener('click', open);
 
   // Live countdown to 11.00 AM India time (05.30 UTC), correct wherever the guest is
   var start = Date.UTC(2027, 0, 25, 5, 30);
@@ -67,7 +59,7 @@
   // Scroll animation. Skipped, with everything visible, if the guest prefers less motion.
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .list li, .save, .joy, .sharing, #share')
+    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .church, .list li, .save, .joy, .sharing, #share')
       .forEach(function (el) { el.classList.add('rv'); });
     document.documentElement.classList.add('anim');
 
@@ -81,7 +73,6 @@
     };
     watch('.rv, .sheet', 'in', { threshold: 0.12 });
     watch('.tape', 'in', { threshold: 1 });
-    watch('.verdict', 'in', { threshold: 0.8 });
     watch('.scales', 'weigh', { threshold: 0.6 });
 
     [['.hero', 10, 3], ['.close', 7, 0]].forEach(function (p) {
