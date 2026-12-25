@@ -17,7 +17,7 @@
     setTimeout(function () { root.classList.remove('sealed'); }, 700); // the hero starts as the file parts
     setTimeout(function () { root.classList.remove('opening'); }, 1800);
   }
-  $('#open').addEventListener('click', open);
+  $('#gate').addEventListener('click', open); // the seal, or anywhere else on the cover
 
   // Live countdown to 11.00 AM India time (05.30 UTC), correct wherever the guest is
   var start = Date.UTC(2027, 0, 25, 5, 30);
