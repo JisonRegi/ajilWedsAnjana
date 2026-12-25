@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ajil and Anjana//Wedding//EN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ajil-anjana-20270125@wedding
+DTSTAMP:20261225T000000Z
+DTSTART:20270125T053000Z
+DTEND:20270125T073000Z
+SUMMARY:Wedding: Adv. Ajil David John with Adv. Anjana P Thomas
+LOCATION:St Ignatius Orthodox Maha Idavaka\, Kaipattoor\, Pathanamthitta
+DESCRIPTION:Reception at St Ignatius Parish Hall\, Kaipattoor
+END:VEVENT
+END:VCALENDAR
