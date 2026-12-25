@@ -1,6 +1,32 @@
 (function () {
   var $ = function (s) { return document.querySelector(s); };
 
+  // The sealed file. Everything behind it waits until the guest opens it.
+  var root = document.documentElement;
+  var behind = document.querySelectorAll('.hero, main, .close');
+  var sound = $('#sound');
+  var guest = (new URLSearchParams(location.search).get('to') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (guest) $('#guest').textContent = guest;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  behind.forEach(function (el) { el.inert = true; });
+
+  function music(on) {
+    var playing = on ? weddingMusic.play() : (weddingMusic.stop(), false);
+    sound.setAttribute('aria-pressed', String(playing));
+  }
+  function open(withMusic) {
+    if (!root.classList.contains('sealed')) return;
+    if (window.weddingMusic) { sound.hidden = false; music(withMusic); }
+    window.scrollTo(0, 0);
+    behind.forEach(function (el) { el.inert = false; });
+    root.classList.add('opening');
+    setTimeout(function () { root.classList.remove('sealed'); }, 700); // the hero starts as the file parts
+    setTimeout(function () { root.classList.remove('opening'); }, 1800);
+  }
+  $('#open').addEventListener('click', function () { open(true); });
+  $('#open-quiet').addEventListener('click', function () { open(false); });
+  sound.addEventListener('click', function () { music(sound.getAttribute('aria-pressed') !== 'true'); });
+
   // Live countdown to 11.00 AM India time (05.30 UTC), correct wherever the guest is
   var start = Date.UTC(2027, 0, 25, 5, 30);
   var dayEnd = Date.UTC(2027, 0, 25, 18, 30); // midnight in India
@@ -55,6 +81,7 @@
     };
     watch('.rv, .sheet', 'in', { threshold: 0.12 });
     watch('.tape', 'in', { threshold: 1 });
+    watch('.verdict', 'in', { threshold: 0.8 });
     watch('.scales', 'weigh', { threshold: 0.6 });
 
     [['.hero', 10, 3], ['.close', 7, 0]].forEach(function (p) {
@@ -75,7 +102,7 @@
 
   // Native share sheet on phones, WhatsApp link everywhere else
   var share = document.getElementById('share');
-  var url = location.href.split('#')[0];
+  var url = location.origin + location.pathname; // never passes on another guest's name
   var text = 'Adv. Ajil David John with Adv. Anjana P Thomas\nMonday, 25 January 2027, 11.00 AM, Kaipattoor';
   share.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
   share.hidden = false;
