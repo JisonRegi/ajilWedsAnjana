@@ -100,7 +100,7 @@
   // Scroll animation. Skipped, with everything visible, if the guest prefers less motion.
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
+    document.querySelectorAll('.stamp, .words > *, .exhibits h2, .tap, figure, .list-head, .board, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
       .forEach(function (el) { el.classList.add('rv'); });
     document.documentElement.classList.add('anim');
 
@@ -130,6 +130,61 @@
       }
       $(p[0]).appendChild(box);
     });
+  }
+
+  // Photos open full screen: arrows, swipe or arrow keys to move, and close, Esc or the phone's back button to leave
+  var viewer = $('#viewer');
+  if (viewer.showModal) {
+    var big = $('#v-img'), shots = [].slice.call(document.querySelectorAll('.photos img')), at = 0;
+
+    var look = function (n) {
+      at = (n + shots.length) % shots.length;
+      big.src = shots[at].src;
+      big.alt = shots[at].alt;
+      big.classList.remove('turn');
+      void big.offsetWidth; // restarts the fade
+      big.classList.add('turn');
+      $('#v-cap').textContent = shots[at].closest('figure').querySelector('figcaption').textContent + ', ' + (at + 1) + ' of ' + shots.length;
+    };
+    shots.forEach(function (img, n) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'zoom';
+      button.setAttribute('aria-haspopup', 'dialog');
+      img.parentNode.insertBefore(button, img);
+      button.appendChild(img);
+      button.addEventListener('click', function () {
+        look(n);
+        root.classList.add('viewing');
+        viewer.showModal();
+        history.pushState({ viewer: true }, '');
+      });
+    });
+    $('#tap').hidden = false;
+
+    $('#v-prev').addEventListener('click', function () { look(at - 1); });
+    $('#v-next').addEventListener('click', function () { look(at + 1); });
+    $('#v-close').addEventListener('click', function () { viewer.close(); });
+    viewer.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') look(at - 1);
+      if (e.key === 'ArrowRight') look(at + 1);
+    });
+    viewer.addEventListener('close', function () {
+      root.classList.remove('viewing');
+      if (history.state && history.state.viewer) history.back();
+    });
+    window.addEventListener('popstate', function () { if (viewer.open) viewer.close(); });
+
+    var from = null;
+    viewer.addEventListener('touchstart', function (e) {
+      from = e.touches.length === 1 ? e.touches[0] : null; // two fingers are zooming, not swiping
+    }, { passive: true });
+    viewer.addEventListener('touchend', function (e) {
+      if (!from || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
+      var x = e.changedTouches[0].clientX - from.clientX, y = e.changedTouches[0].clientY - from.clientY;
+      from = null;
+      if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) look(at + (x < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   // RSVP: saves each reply through a Google Form into the couple's private Google Sheet
