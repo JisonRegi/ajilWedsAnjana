@@ -100,7 +100,7 @@
   // Scroll animation. Skipped, with everything visible, if the guest prefers less motion.
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .church, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
+    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
       .forEach(function (el) { el.classList.add('rv'); });
     document.documentElement.classList.add('anim');
 
@@ -132,8 +132,9 @@
     });
   }
 
-  // RSVP: turns the form into a WhatsApp message, which the guest then sends
-  var RSVP_TO = '919495389580'; // country code first, digits only
+  // RSVP: saves each reply through a Google Form into the couple's private Google Sheet
+  var RSVP_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdG_RgoJuZ6yGcwpQ5U9Ym8KLw__sdtiR4YaGIV3zfrmtLmEQ/formResponse';
+  var RSVP_FIELDS = { name: 'entry.1916548827', attending: 'entry.1274859252', guests: 'entry.914917041' };
   var reply = $('#reply'), nameBox = $('#r-name'), party = $('#r-party'), count = $('#r-count');
   if (guest) nameBox.value = guest;
 
@@ -154,25 +155,33 @@
       nameBox.reportValidity();
       return;
     }
-    var coming = reply.elements.attending.value;
-    var message = 'RSVP: Ajil & Anjana, 25 January 2027\nName: ' + name + '\nAttending: ' + coming +
-      '\nNumber of guests: ' + (coming === 'Yes' ? Number(count.value) : 0);
-    var link = 'https://wa.me/' + RSVP_TO + '?text=' + encodeURIComponent(message);
-    $('#r-sent').textContent = 'Your reply is ready in WhatsApp. Please press send there to finish.';
-    var tab = window.open(link, '_blank');
-    if (tab) tab.opener = null; else location.href = link;
+    var coming = reply.elements.attending.value === 'Yes';
+    var answer = new URLSearchParams();
+    answer.set(RSVP_FIELDS.name, name);
+    answer.set(RSVP_FIELDS.attending, coming ? 'Yes' : 'No');
+    answer.set(RSVP_FIELDS.guests, coming ? Number(count.value) : 0);
+
+    var send = $('#r-send'), sent = $('#r-sent');
+    send.disabled = true;
+    send.textContent = 'Sending…';
+    sent.textContent = '';
+    // Google does not let a page read its answer, so only a lost connection shows up as an error
+    fetch(RSVP_FORM, { method: 'POST', mode: 'no-cors', body: answer }).then(function () {
+      reply.hidden = $('.rsvp .lead').hidden = true;
+      sent.className = 'sent done';
+      sent.textContent = coming ? 'Thank you. We look forward to seeing you!' : 'Thank you for letting us know. You will be missed!';
+    }, function () {
+      send.disabled = false;
+      send.textContent = 'Send reply';
+      sent.textContent = 'Your reply was not sent. Please check your internet connection and try again.';
+    });
   });
   $('#rsvp').hidden = false;
 
-  // Native share sheet on phones, WhatsApp link everywhere else
+  // Share on WhatsApp
   var share = document.getElementById('share');
   var url = location.origin + location.pathname; // never passes on another guest's name
   var text = 'Adv. Ajil David John with Adv. Anjana P Thomas\nMonday, 25 January 2027, 11.00 AM, Kaipattoor';
   share.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
   share.hidden = false;
-  share.addEventListener('click', function (e) {
-    if (!navigator.share) return;
-    e.preventDefault();
-    navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
-  });
 })();
