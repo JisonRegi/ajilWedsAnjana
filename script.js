@@ -16,8 +16,49 @@
     root.classList.add('opening');
     setTimeout(function () { root.classList.remove('sealed'); }, 700); // the hero starts as the file parts
     setTimeout(function () { root.classList.remove('opening'); }, 1800);
+    drift();
   }
   $('#gate').addEventListener('click', open); // the seal, or anywhere else on the cover
+
+  // Nobody tapped? Open by itself, counting only while the guest can see the page
+  var OPEN_AFTER = 3500;
+  var opener;
+  function waitToOpen() {
+    clearTimeout(opener);
+    if (!document.hidden) opener = setTimeout(open, OPEN_AFTER);
+  }
+  document.addEventListener('visibilitychange', waitToOpen);
+  waitToOpen();
+
+  // Then drift slowly down the page until the guest touches, scrolls, clicks or presses a key
+  var DRIFT_AFTER = 3500;  // time to take in the first screen
+  var DRIFT_SPEED = 40;    // pixels a second
+  function drift() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var signs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+    var stopped = false, at = 0, last = 0;
+
+    function stop() {
+      stopped = true;
+      signs.forEach(function (s) { window.removeEventListener(s, stop, true); });
+    }
+    function step(now) {
+      if (stopped) return;
+      // Moved by something else, such as the scroll bar: the guest has taken over
+      if (Math.abs(window.scrollY - at) > 4) return stop();
+      at += DRIFT_SPEED * Math.min(now - last, 50) / 1000;
+      last = now;
+      var end = root.scrollHeight - window.innerHeight;
+      window.scrollTo(0, Math.min(at, end));
+      if (at >= end) return stop();
+      requestAnimationFrame(step);
+    }
+
+    signs.forEach(function (s) { window.addEventListener(s, stop, { capture: true, passive: true }); });
+    setTimeout(function () {
+      requestAnimationFrame(function (now) { last = now; step(now); });
+    }, DRIFT_AFTER);
+  }
 
   // Live countdown to 11.00 AM India time (05.30 UTC), correct wherever the guest is
   var start = Date.UTC(2027, 0, 25, 5, 30);
