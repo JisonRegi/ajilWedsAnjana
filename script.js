@@ -100,7 +100,7 @@
   // Scroll animation. Skipped, with everything visible, if the guest prefers less motion.
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.stamp, .words > *, .exhibits h2, .tap, figure, .list-head, .board, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
+    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
       .forEach(function (el) { el.classList.add('rv'); });
     document.documentElement.classList.add('anim');
 
@@ -160,7 +160,6 @@
         history.pushState({ viewer: true }, '');
       });
     });
-    $('#tap').hidden = false;
 
     $('#v-prev').addEventListener('click', function () { look(at - 1); });
     $('#v-next').addEventListener('click', function () { look(at + 1); });

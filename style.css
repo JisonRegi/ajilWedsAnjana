@@ -148,8 +148,6 @@ figure img { width: 100%; }
 figure.e img, figure.f img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 85%; } /* whole photo in the viewer */
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; cursor: zoom-in; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .zoom:focus-visible { outline-offset: -5px; }
-.tap { margin: -1.4rem 0 1.75rem; text-align: center; color: #d5e2d9; }
-.tap[hidden] { display: none; }
 figcaption { padding: .55rem .4rem .65rem; font: 500 1.125rem/1.2 var(--display); text-align: center; }
 
 
