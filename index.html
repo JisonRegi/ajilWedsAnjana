@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Texturina:ital,opsz,wght@0,12..72,300..700;1,12..72,300..700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script>document.documentElement.className = 'sealed';</script>
 </head>
 <body>
@@ -161,6 +161,31 @@
       <a class="btn solid" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Wedding%3A%20Adv.%20Ajil%20David%20John%20with%20Adv.%20Anjana%20P%20Thomas&amp;dates=20270125T053000Z/20270125T073000Z&amp;location=St%20Ignatius%20Orthodox%20Maha%20Idavaka%2C%20Kaipattoor%2C%20Pathanamthitta&amp;details=Reception%20at%20St%20Ignatius%20Parish%20Hall%2C%20Kaipattoor">Google Calendar</a>
     </div>
   </section>
+
+  <!-- Replies go to the WhatsApp number in script.js -->
+  <section class="rsvp" id="rsvp" aria-labelledby="rsvp-h" hidden>
+    <h2 id="rsvp-h">RSVP</h2>
+    <p class="lead">Kindly let us know if you can join us</p>
+    <form id="reply">
+      <label for="r-name">Your name</label>
+      <input id="r-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+      <fieldset>
+        <legend>Will you attend?</legend>
+        <label class="pick"><input type="radio" name="attending" value="Yes" required><span>Yes, attending</span></label>
+        <label class="pick"><input type="radio" name="attending" value="No"><span>Not attending</span></label>
+      </fieldset>
+      <div id="r-party">
+        <label for="r-count">Number of guests, including you</label>
+        <div class="count">
+          <button type="button" id="r-less" aria-label="One guest fewer">&minus;</button>
+          <input id="r-count" name="guests" type="number" inputmode="numeric" min="1" max="50" step="1" value="1" required>
+          <button type="button" id="r-more" aria-label="One guest more">+</button>
+        </div>
+      </div>
+      <button class="btn solid" type="submit">Send reply on WhatsApp</button>
+      <p class="sent" id="r-sent" role="status"></p>
+    </form>
+  </section>
 </main>
 
 <footer class="close">
@@ -173,6 +198,6 @@
 </footer>
 
 <!-- If the script cannot load, the invitation simply shows unsealed -->
-<script src="script.js?v=6" onerror="document.documentElement.className = ''"></script>
+<script src="script.js?v=7" onerror="document.documentElement.className = ''"></script>
 </body>
 </html>

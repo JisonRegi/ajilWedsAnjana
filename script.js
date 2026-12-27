@@ -100,7 +100,7 @@
   // Scroll animation. Skipped, with everything visible, if the guest prefers less motion.
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
-    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .church, .list li, .save, .joy, .sharing, #share')
+    document.querySelectorAll('.stamp, .words > *, .exhibits h2, figure, .list-head, .board, .church, .list li, .save, .rsvp h2, .rsvp .lead, .rsvp form, .joy, .sharing, #share')
       .forEach(function (el) { el.classList.add('rv'); });
     document.documentElement.classList.add('anim');
 
@@ -131,6 +131,38 @@
       $(p[0]).appendChild(box);
     });
   }
+
+  // RSVP: turns the form into a WhatsApp message, which the guest then sends
+  var RSVP_TO = '919495389580'; // country code first, digits only
+  var reply = $('#reply'), nameBox = $('#r-name'), party = $('#r-party'), count = $('#r-count');
+  if (guest) nameBox.value = guest;
+
+  function change(by) {
+    count.value = Math.min(50, Math.max(1, (parseInt(count.value, 10) || 1) + by));
+  }
+  $('#r-less').addEventListener('click', function () { change(-1); });
+  $('#r-more').addEventListener('click', function () { change(1); });
+  nameBox.addEventListener('input', function () { nameBox.setCustomValidity(''); });
+  reply.addEventListener('change', function () {
+    party.hidden = count.disabled = reply.elements.attending.value === 'No';
+  });
+  reply.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = nameBox.value.replace(/\s+/g, ' ').trim();
+    if (!name) {
+      nameBox.setCustomValidity('Please enter your name');
+      nameBox.reportValidity();
+      return;
+    }
+    var coming = reply.elements.attending.value;
+    var message = 'RSVP: Ajil & Anjana, 25 January 2027\nName: ' + name + '\nAttending: ' + coming +
+      '\nNumber of guests: ' + (coming === 'Yes' ? Number(count.value) : 0);
+    var link = 'https://wa.me/' + RSVP_TO + '?text=' + encodeURIComponent(message);
+    $('#r-sent').textContent = 'Your reply is ready in WhatsApp. Please press send there to finish.';
+    var tab = window.open(link, '_blank');
+    if (tab) tab.opener = null; else location.href = link;
+  });
+  $('#rsvp').hidden = false;
 
   // Native share sheet on phones, WhatsApp link everywhere else
   var share = document.getElementById('share');

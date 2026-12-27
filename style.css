@@ -140,7 +140,7 @@ cite { display: block; margin-top: .5rem; font: 500 1.0625rem var(--text); color
 
 /* ---------- Photographs ---------- */
 .exhibits { background: var(--green); color: #fff; padding: 4.5rem var(--gutter); }
-.exhibits h2, .list h2 { font-size: clamp(2.4rem, 9vw, 4rem); line-height: 1.1; letter-spacing: -.015em; text-align: center; }
+.exhibits h2, .list h2, .rsvp h2 { font-size: clamp(2.4rem, 9vw, 4rem); line-height: 1.1; letter-spacing: -.015em; text-align: center; }
 .exhibits h2 { margin-bottom: 2rem; }
 .photos { max-width: 64rem; margin: 0 auto; display: grid; gap: 1.5rem; }
 figure { display: flex; flex-direction: column; background: var(--linen); padding: .5rem .5rem 0; color: var(--ink); overflow: hidden; }
@@ -149,7 +149,7 @@ figcaption { padding: .55rem .4rem .65rem; font: 500 1.125rem/1.2 var(--display)
 
 
 /* ---------- Cause list ---------- */
-.list { background: var(--linen); padding: 4.5rem var(--gutter) 8.5rem; text-align: center; }
+.list { background: var(--linen); padding: 4.5rem var(--gutter); text-align: center; }
 .list > * { max-width: 60rem; margin-inline: auto; }
 .list-head p { margin-top: .35rem; font-size: 1.3125rem; color: var(--ink-2); }
 
@@ -178,6 +178,32 @@ figcaption { padding: .55rem .4rem .65rem; font: 500 1.125rem/1.2 var(--display)
 .save { padding-top: 2rem; border-top: 1px solid #aebbb1; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
 .save p { flex: 1 0 100%; font-size: 1.25rem; }
 .save .btn { flex: 1 1 9rem; max-width: 14.5rem; padding-inline: .75rem; }
+
+/* ---------- RSVP ---------- */
+.rsvp { background: var(--ledger); padding: 4.5rem var(--gutter) 8.5rem; text-align: center; }
+.rsvp[hidden] { display: none; }
+.rsvp .lead { margin-top: .35rem; font-size: 1.3125rem; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.rsvp form { display: grid; gap: 1.6rem; max-width: 26rem; margin: 2rem auto 0; }
+.rsvp label, .rsvp legend { font-weight: 700; }
+.rsvp form > label { margin-bottom: -1.2rem; }
+.rsvp input, .rsvp button { font: inherit; }
+.rsvp input[type="text"], .count { width: 100%; min-height: 54px; background: var(--linen); border: 1.5px solid #6f8579; border-radius: 3px; color: var(--ink); text-align: center; }
+.rsvp input[type="text"] { padding: .6rem .75rem; }
+.rsvp fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rsvp legend { width: 100%; padding: 0; margin-bottom: .4rem; }
+.pick { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: .4rem .5rem; line-height: 1.2; background: var(--linen); border: 1.5px solid #6f8579; border-radius: 3px; }
+.pick input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+.pick input:focus-visible + span { outline: 3px solid var(--seal); outline-offset: 3px; }
+#r-party label { display: block; margin-bottom: .4rem; }
+.count { display: grid; grid-template-columns: 4rem 1fr 4rem; }
+.count button { border: 0; background: none; color: var(--seal); font-size: 1.75rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.count input { width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: center; font-weight: 700; font-size: 1.375rem; font-variant-numeric: lining-nums; -moz-appearance: textfield; appearance: textfield; }
+.count input::-webkit-outer-spin-button, .count input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rsvp .btn { width: 100%; min-height: 54px; font-size: 1.1875rem; font-weight: 700; cursor: pointer; }
+.sent { font-weight: 700; color: var(--seal); text-wrap: balance; }
+.sent:empty { display: none; }
 
 /* ---------- Close: the file, tied and sealed ---------- */
 .close { position: relative; isolation: isolate; background: var(--gown); color: #fff; text-align: center; padding: 7.5rem var(--gutter) max(4rem, calc(env(safe-area-inset-bottom) + 2.5rem)); }
@@ -215,7 +241,7 @@ figcaption { padding: .55rem .4rem .65rem; font: 500 1.125rem/1.2 var(--display)
   .sheet { padding: 5rem 6rem 6rem; }
   .sheet::before { left: 2.5rem; }
   .sheet::after { right: 2.5rem; }
-  .exhibits, .list { padding-inline: 3rem; }
+  .exhibits, .list, .rsvp { padding-inline: 3rem; }
   .photos { grid-template-columns: 1fr 1fr; } /* tall pair above, wide pair below */
   .list ol { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #aebbb1; }
   .list li { border-top: 0; padding-inline: 1.5rem; }
